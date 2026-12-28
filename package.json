@@ -1,0 +1,9 @@
+{
+  "name": "shiguang-yijiao-photo-wall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "时光一角 · 照片展示墙：一面会往下长的软木板，把照片随手挂上去，点开就是照片背后的碎碎念。",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

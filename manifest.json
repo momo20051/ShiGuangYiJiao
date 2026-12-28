@@ -1,0 +1,20 @@
+{
+  "name": "时光一角 · 照片墙",
+  "short_name": "时光一角",
+  "description": "一面有温度的照片墙，挂上展示板、装进相框、把日子挂起来。",
+  "lang": "zh-CN",
+  "start_url": "./index.html#widget",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3E6D8",
+  "theme_color": "#F3E6D8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>照片展示墙</title>
+  <meta name="theme-color" content="#EAD6BC">
+  <meta name="description" content="一面会往下长的软木板，把照片随手挂上去，点开就是照片背后的碎碎念。">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 字体异步加载：Google Fonts 不可达时不会阻塞首屏渲染与脚本启动，自动回落到系统楷体 / 宋体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="tbar">
+  <div class="tbar__left">
+    <svg class="ico ico--lg" aria-hidden="true"><use href="#i-candle"></use></svg>
+    <input id="wallName" class="name" value="时光一角" maxlength="16" aria-label="这面墙的名字">
+  </div>
+  <div class="tbar__right">
+    <div class="music">
+      <button class="ibtn" id="btnPlay" type="button" aria-label="播放背景音乐" aria-pressed="false" title="背景音乐">
+        <svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg>
+      </button>
+      <button class="ibtn hide-sm" id="btnMute" type="button" aria-label="静音" aria-pressed="false" title="静音">
+        <svg class="ico" aria-hidden="true"><use href="#i-vol"></use></svg>
+      </button>
+      <input id="vol" class="vol hide-sm" type="range" min="0" max="100" step="1" value="35" aria-label="背景音乐音量">
+    </div>
+    <button class="btn btn--ghost" id="btnUndo" type="button" aria-label="撤销">
+      <svg class="ico" aria-hidden="true"><use href="#i-undo"></use></svg><span class="hide-sm">撤销</span>
+    </button>
+    <button class="btn btn--ghost" id="btnExport" type="button" aria-label="导出海报" title="把整面墙合成一张海报">
+      <svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg><span class="hide-sm">导出海报</span>
+    </button>
+    <button class="btn btn--ghost" id="btnMore" type="button" aria-label="更多设置">
+      <svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg>
+    </button>
+    <button class="btn btn--primary" id="btnAdd" type="button">
+      <svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg><span>添加照片</span>
+    </button>
+  </div>
+</header>
+
+<div class="tour" id="tour" role="dialog" aria-label="作品导览">
+  <button class="tour__x" id="tourClose" type="button" aria-label="收起导览">
+    <svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg>
+  </button>
+  <h2 class="tour__title">先点这几处，功能就都摸到了</h2>
+  <p class="tour__sub">照片和便签都是点一下打开，写在上面的字会飘出来。</p>
+  <div class="tour__list">
+    <button class="tour__btn" type="button" data-tour="photo"><span class="tour__n">1</span><b>点开一张照片</b><i>背后写着碎碎念</i></button>
+    <button class="tour__btn" type="button" data-tour="note"><span class="tour__n">2</span><b>点开一张便签</b><i>可以改字</i></button>
+    <button class="tour__btn" type="button" data-tour="album"><span class="tour__n">3</span><b>翻开《夏天的海》</b><i>听纸页摩擦声</i></button>
+    <button class="tour__btn" type="button" data-tour="poster"><span class="tour__n">4</span><b>把整面墙导出海报</b><i>存成一张图</i></button>
+  </div>
+  <p class="tour__foot">墙面上的照片还能拖着换位置，右下角小圆点可以改大小。</p>
+</div>
+<button class="tourfab" id="tourFab" type="button" aria-label="打开作品导览">
+  <svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg>
+  <span>作品导览</span>
+</button>
+
+<section id="wall" class="wall" aria-label="照片墙">
+  <div class="stage" id="stage"></div>
+  <p class="hint" id="hint">先把照片挂上去吧</p>
+</section>
+
+<div class="murmur" id="murmur" role="dialog" aria-modal="true" aria-labelledby="murmurLabel">
+  <div class="murmur__card">
+    <button class="murmur__close" id="murmurClose" type="button" aria-label="收起">
+      <svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+    <div class="murmur__fig" id="murmurFig"></div>
+    <div class="murmur__side">
+      <div class="murmur__label" id="murmurLabel">照片背后的碎碎念</div>
+      <div class="murmur__meta" id="murmurMeta"></div>
+      <textarea class="murmur__text" id="murmurText" maxlength="400" placeholder="想到什么就写什么，写给自己看。"></textarea>
+      <p class="murmur__tip" id="murmurTip">写完点「收起」，字会自己留在照片背面。</p>
+      <div class="murmur__foot">
+        <button class="btn btn--ghost btn--sm" id="murmurDel" type="button">删掉这张照片</button>
+        <span class="grow"></span>
+        <button class="btn btn--primary btn--sm" id="murmurOk" type="button">收起</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet__card">
+    <h2 class="sheet__title" id="sheetTitle">这面墙</h2>
+    <p class="sheet__text" id="sheetText">想怎么摆都行，随时可以退回上一步。</p>
+    <div class="sec">
+      <h3 class="sec__title" id="bgTitle">背景 <span class="sec__hint">都是淡淡的暖色</span></h3>
+      <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="bgTitle"></div>
+    </div>
+    <div class="sec">
+      <h3 class="sec__title" id="musicTitle">背景音乐 <span class="sec__hint">轻快悠扬，点一下换一首</span></h3>
+      <div class="tracks" id="tracks" role="radiogroup" aria-labelledby="musicTitle"></div>
+    </div>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="btnTourOpen" type="button">作品导览</button>
+      <span class="grow"></span>
+    </div>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="btnTrash" type="button">垃圾桶 · <span data-trash-count>0</span> 件</button>
+      <span class="grow"></span>
+    </div>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="btnAlbums" type="button">相册集 · <span data-album-count>0</span> 本</button>
+      <span class="grow"></span>
+    </div>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="btnNote" type="button">贴一张便签</button>
+      <button class="btn btn--ghost btn--sm" id="btnWidget" type="button">打开挂件小窗</button>
+    </div>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="btnClear" type="button">清空这面墙</button>
+      <span class="grow"></span>
+    </div>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="btnMotion" type="button">减少动效</button>
+      <button class="btn btn--ghost btn--sm" id="btnReset" type="button">恢复示例墙</button>
+    </div>
+    <div class="sheet__row">
+      <span class="grow"></span>
+      <button class="btn btn--primary btn--sm" id="sheetOk" type="button">合上</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="trash" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+  <div class="sheet__card sheet__card--wide">
+    <h2 class="sheet__title" id="trashTitle">垃圾桶</h2>
+    <p class="sheet__text" id="trashText">撕下来的便签和取下来的照片都在这儿，想回去随时放回去。</p>
+    <div class="trashgrid" id="trashGrid"></div>
+    <p class="trash__empty is-hidden" id="trashEmpty">垃圾桶是空的，撕下来的东西会出现在这里。</p>
+    <div class="sheet__row">
+      <button class="btn btn--danger btn--sm" id="trashEmptyBtn" type="button">清空垃圾桶</button>
+      <span class="grow"></span>
+      <button class="btn btn--primary btn--sm" id="trashClose" type="button">合上</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="albums" role="dialog" aria-modal="true" aria-labelledby="albumsTitle">
+  <div class="sheet__card sheet__card--wide">
+    <h2 class="sheet__title" id="albumsTitle">相册集</h2>
+    <p class="sheet__text">把照片收进小册子，翻开就是一页一页的日子。</p>
+    <div class="albums" id="albumGrid"></div>
+    <p class="albums__empty is-hidden" id="albumEmpty">这里还空着，挑几张照片做第一本吧。</p>
+    <div class="sheet__row">
+      <button class="btn btn--ghost btn--sm" id="albumNew" type="button">新建相册</button>
+      <span class="grow"></span>
+      <button class="btn btn--primary btn--sm" id="albumsClose" type="button">合上</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="albumEdit" role="dialog" aria-modal="true" aria-labelledby="albumEditTitle">
+  <div class="sheet__card sheet__card--wide">
+    <h2 class="sheet__title" id="albumEditTitle">装订相册</h2>
+    <p class="sheet__text">点照片决定收不收进这一本。</p>
+    <input class="murmur__text" id="albumName" maxlength="14" placeholder="给这本相册起个名字" style="min-height:0;height:44px;margin:0 0 12px;padding:10px 12px;font-size:16px">
+    <div class="apick" id="albumPick"></div>
+    <div class="sheet__row">
+      <button class="btn btn--danger btn--sm" id="albumDelete" type="button">删掉这本</button>
+      <span class="grow"></span>
+      <button class="btn btn--primary btn--sm" id="albumDone" type="button">收好</button>
+    </div>
+  </div>
+</div>
+
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <div class="reader__bar">
+    <button class="btn btn--ghost btn--sm" id="readerBack" type="button" aria-label="合上相册">
+      <svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+    <span class="reader__title" id="readerTitle">相册</span>
+    <span class="reader__pager" id="readerPager">1 / 1</span>
+    <button class="btn btn--ghost btn--sm" id="readerSound" type="button" aria-pressed="false">
+      <svg class="ico" aria-hidden="true"><use href="#i-sound"></use></svg><span id="readerSoundTxt">音效开</span>
+    </button>
+    <button class="btn btn--ghost btn--sm" id="readerSave" type="button" aria-label="下载这本相册">
+      <svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg><span class="hide-sm">下载</span>
+    </button>
+  </div>
+  <div class="reader__stage" id="readerStage">
+    <button class="reader__arrow reader__arrow--l" id="readerPrev" type="button" aria-label="上一页">
+      <svg class="ico" aria-hidden="true"><use href="#i-left"></use></svg>
+    </button>
+    <div class="book" id="book">
+      <div class="book__page book__page--l"><div class="pageface" id="faceL"></div></div>
+      <div class="book__page book__page--r"><div class="pageface" id="faceR"></div></div>
+      <div class="book__leaf is-hidden" id="leaf">
+        <div class="book__leafside book__leafside--front"><div class="pageface" id="leafFront"></div></div>
+        <div class="book__leafside book__leafside--back"><div class="pageface" id="leafBack"></div></div>
+      </div>
+    </div>
+    <button class="reader__arrow reader__arrow--r" id="readerNext" type="button" aria-label="下一页">
+      <svg class="ico" aria-hidden="true"><use href="#i-right"></use></svg>
+    </button>
+  </div>
+  <p class="reader__hint">点两侧翻页，也可以用键盘方向键</p>
+</div>
+
+<button class="trashpill" id="trashPill" type="button" aria-label="打开垃圾桶">
+  <svg class="ico" aria-hidden="true"><use href="#i-trash"></use></svg>
+  垃圾桶 <span data-trash-count>0</span>
+</button>
+
+<div class="dropmask" id="dropmask">松手，照片就挂上墙</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="file" accept="image/*" multiple class="sr-only">
+
+<div class="widgetview" id="widgetView" aria-label="照片挂件">
+  <div class="widgetview__stage" id="widgetStage"></div>
+  <div class="widgetview__foot" id="widgetFoot">时光一角 · 今天也在</div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-candle" viewBox="0 0 24 24"><path d="M12 3.2c1.5 1.6 2.2 2.9 2.2 4a2.2 2.2 0 0 1-4.4 0c0-1.1.7-2.4 2.2-4z"></path><rect x="8.6" y="9.4" width="6.8" height="10.4" rx="1.4"></rect><path d="M12 19.8v1.2"></path></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7H5v4"></path><path d="M5.6 11a7 7 0 1 1 1.4 6.6"></path></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"></path></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.6 5.4 18.8 12 8.6 18.6z"></path></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9.6 5.2v13.6M14.4 5.2v13.6"></path></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4.4 9.2h2.9l3.9-3.5v12.6l-3.9-3.5H4.4z"></path><path d="M14.8 8.8a4.6 4.6 0 0 1 0 6.4"></path></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4.4 9.2h2.9l3.9-3.5v12.6l-3.9-3.5H4.4z"></path><path d="M15 9.6l4 4.8M19 9.6l-4 4.8"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7h14.4M9.6 7V4.8h4.8V7M6.6 7l.9 12.2h9l.9-12.2"></path></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6.2 4.4h11.6v10.4l-5 4.8H6.2z"></path><path d="M12.8 19.6v-4.8h5"></path><path d="M9 9.2h6M9 12.6h4"></path></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.6v9.8"></path><path d="M8 10.8l4 4 4-4"></path><path d="M5 18.6h14"></path></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"></path></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.2c2.6-.9 5.1-.9 7.5.4 2.4-1.3 4.9-1.3 7.5-.4v13c-2.6-.9-5.1-.9-7.5.4-2.4-1.3-4.9-1.3-7.5-.4z"></path><path d="M12 5.6v13.1"></path></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4.4 9.2h2.9l3.9-3.5v12.6l-3.9-3.5H4.4z"></path><path d="M14.8 8.8a4.6 4.6 0 0 1 0 6.4"></path><path d="M17.4 6.6a8 8 0 0 1 0 10.8"></path></symbol>
+  </defs>
+</svg>
+
+<script src="js/app.js"></script>
+</body>
+</html>
